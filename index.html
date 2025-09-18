@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Portfolio Dashboard — Vaishnavi</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root{
+      --bg:#0f1724; /* dark navy */
+      --card:#0b1320;
+      --muted:#94a3b8;
+      --accent:#7c3aed; /* purple */
+      --glass: rgba(255,255,255,0.04);
+      --glass-2: rgba(255,255,255,0.025);
+      --text:#e6eef8;
+      font-family: 'Inter',system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; background:linear-gradient(180deg,var(--bg),#071022 120%); color:var(--text); -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; padding:28px;
+    }
+    .container{max-width:1200px;margin:0 auto}
+
+    /* Top Navbar */
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#4c1d95);display:flex;align-items:center;justify-content:center;font-weight:800;color:white}
+    h1{font-size:18px;margin:0}
+    .subtitle{color:var(--muted);font-size:13px}
+
+    /* Layout */
+    .grid{display:grid;grid-template-columns:320px 1fr;gap:20px}
+
+    /* Sidebar */
+    .card{background:linear-gradient(180deg,var(--card),#071022);border-radius:14px;padding:18px;box-shadow:0 6px 30px rgba(2,6,23,0.6)}
+    .sidebar .profile{display:flex;gap:12px;align-items:center}
+    .avatar{width:64px;height:64px;border-radius:12px;background:linear-gradient(135deg,#f97316,#fb7185);display:flex;align-items:center;justify-content:center;font-weight:700;color:white}
+    .meta h2{margin:0;font-size:16px}
+    .meta p{margin:0;color:var(--muted);font-size:13px}
+    .section{margin-top:18px}
+    .skills .skill{display:flex;justify-content:space-between;margin-bottom:8px}
+    .progress{height:8px;background:var(--glass-2);border-radius:999px;overflow:hidden}
+    .progress > span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#06b6d4)}
+    .side-actions{display:flex;gap:8px;margin-top:12px}
+    .btn{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px 12px;border-radius:10px;color:var(--text);cursor:pointer}
+
+    /* Main area */
+    .main-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .search{flex:1;margin-left:12px}
+    .search input{width:100%;padding:10px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--text)}
+
+    .stats{display:flex;gap:12px;margin-top:18px}
+    .stat{flex:1;padding:16px;border-radius:12px;background:var(--glass)}
+    .stat h3{margin:0;font-size:14px}
+    .stat p{margin:6px 0 0;color:var(--muted)}
+
+    .projects{margin-top:18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+    .project{padding:14px;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);cursor:pointer}
+    .project h4{margin:0 0 6px}
+    .tags{display:flex;gap:8px;flex-wrap:wrap}
+    .tag{font-size:12px;padding:6px 8px;border-radius:999px;background:rgba(255,255,255,0.03);color:var(--muted)}
+
+    .charts{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-top:18px}
+    canvas{background:transparent;border-radius:10px}
+
+    /* Footer */
+    footer{margin-top:22px;color:var(--muted);font-size:13px;text-align:center}
+
+    /* Responsiveness */
+    @media (max-width:900px){
+      .grid{grid-template-columns:1fr;}
+      header{flex-direction:column;align-items:flex-start;gap:12px}
+      .charts{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">V</div>
+        <div>
+          <h1>Vaishnavi — Portfolio Dashboard</h1>
+          <div class="subtitle">Projects • Skills • Insights</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <button class="btn" id="themeToggle">Toggle Theme</button>
+        <div style="text-align:right">
+          <div style="font-weight:700">Welcome, Vaishnavi</div>
+          <div class="subtitle">Student • Web Developer</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <aside class="sidebar">
+        <div class="card">
+          <div class="profile">
+            <div class="avatar">V</div>
+            <div class="meta">
+              <h2>Vaishnavi</h2>
+              <p>BSc • DCA • Aspiring Full‑Stack Dev</p>
+            </div>
+          </div>
+
+          <div class="section skills">
+            <h3 style="margin:12px 0 8px">Top Skills</h3>
+            <div class="skill"><div>HTML/CSS</div><div>85%</div></div>
+            <div class="progress" aria-hidden><span style="width:85%"></span></div>
+            <div class="skill" style="margin-top:8px"><div>JavaScript</div><div>78%</div></div>
+            <div class="progress" aria-hidden><span style="width:78%"></span></div>
+            <div class="skill" style="margin-top:8px"><div>Python</div><div>70%</div></div>
+            <div class="progress" aria-hidden><span style="width:70%"></span></div>
+          </div>
+
+          <div class="section">
+            <h3 style="margin-bottom:8px">Contact</h3>
+            <p class="subtitle">vaishnavi@email.com</p>
+            <div class="side-actions">
+              <button class="btn" onclick="openLink('mailto:vaishnavi@email.com')">Email</button>
+              <button class="btn" onclick="openLink('#')">Resume</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <main>
+        <div class="card">
+          <div class="main-head">
+            <div style="display:flex;align-items:center;flex:1">
+              <h2 style="margin:0">Overview</h2>
+              <div class="search" style="margin-left:14px"><input id="q" placeholder="Search projects or skills..." oninput="filterProjects()"></div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <div class="subtitle">Active placements: <strong id="placementsCount">4</strong></div>
+            </div>
+          </div>
+
+          <div class="stats">
+            <div class="stat">
+              <h3>Interviews Scheduled</h3>
+              <p class="subtitle" id="interviews">3 upcoming</p>
+            </div>
+            <div class="stat">
+              <h3>Projects</h3>
+              <p class="subtitle" id="projectsCount">6 completed</p>
+            </div>
+            <div class="stat">
+              <h3>Profile Strength</h3>
+              <p class="subtitle">80% (maintain consistency)</p>
+            </div>
+          </div>
+
+          <div class="charts">
+            <div style="padding:14px;border-radius:12px;background:var(--glass)">
+              <h3 style="margin-top:0">Skill Distribution</h3>
+              <canvas id="radarChart" height="240"></canvas>
+            </div>
+
+            <div style="padding:14px;border-radius:12px;background:var(--glass)">
+              <h3 style="margin-top:0">Quick Snapshot</h3>
+              <canvas id="doughnut" height="240"></canvas>
+            </div>
+          </div>
+
+          <h3 style="margin-top:18px">Projects</h3>
+          <div class="projects" id="projectsGrid">
+            <!-- Project cards populated by JS -->
+          </div>
+        </div>
+
+        <footer>
+          Tip: Click a project to view details. Use the search to quickly find projects or skills.
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal for project details -->
+  <div id="modal" style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.6);">
+    <div style="width:90%;max-width:720px;background:linear-gradient(180deg,#071021,#07122a);border-radius:12px;padding:20px;">
+      <button style="float:right;border:none;background:transparent;color:var(--muted);font-size:18px;cursor:pointer" onclick="closeModal()">✕</button>
+      <h2 id="mTitle"></h2>
+      <p id="mDesc" class="subtitle"></p>
+      <div style="margin-top:12px" id="mLinks"></div>
+    </div>
+  </div>
+
+  <script>
+    // Sample project data
+    const projects = [
+      {id:1,title:'Personal Portfolio',desc:'Responsive single-page portfolio showcasing projects, resume and contact details.',tags:['HTML','CSS','JS'] ,link:'#' },
+      {id:2,title:'E‑commerce UI',desc:'A modern front-end for a small e‑commerce store with cart interactions and responsive grid.',tags:['React','CSS','UX'],link:'#' },
+      {id:3,title:'Task Manager App',desc:'Vanilla JS todo app with local storage and filters. Great for practice and interviews.',tags:['JavaScript','LocalStorage'],link:'#' },
+      {id:4,title:'Data Visualizer',desc:'Interactive charts using Chart.js for showing analytics and reports.',tags:['Chart.js','HTML'],link:'#' },
+      {id:5,title:'College Project: Attendance System',desc:'A simple attendance tracker built using Python Flask and SQLite.',tags:['Python','Flask'],link:'#' },
+      {id:6,title:'Mini Blog',desc:'Static blog with markdown posts and search feature—perfect for writing and practice.',tags:['HTML','CSS'],link:'#' }
+    ];
+
+    // Render projects
+    const grid = document.getElementById('projectsGrid');
+    function renderProjects(list){
+      grid.innerHTML='';
+      list.forEach(p=>{
+        const card = document.createElement('div');
+        card.className='project';
+        card.innerHTML = `<h4>${p.title}</h4><p class="subtitle">${p.desc}</p><div class="tags">${p.tags.map(t=>`<div class="tag">${t}</div>`).join('')}</div>`;
+        card.onclick = ()=>openModal(p);
+        grid.appendChild(card);
+      })
+    }
+    renderProjects(projects);
+
+    function filterProjects(){
+      const q = document.getElementById('q').value.toLowerCase().trim();
+      if(!q) return renderProjects(projects);
+      const filtered = projects.filter(p=> (p.title+p.desc+p.tags.join(' ')).toLowerCase().includes(q));
+      renderProjects(filtered);
+      document.getElementById('projectsCount').textContent = filtered.length + ' shown';
+    }
+
+    function openModal(p){
+      document.getElementById('modal').style.display='flex';
+      document.getElementById('mTitle').textContent = p.title;
+      document.getElementById('mDesc').textContent = p.desc;
+      document.getElementById('mLinks').innerHTML = `<a class="btn" href="${p.link}">Open</a>`;
+    }
+    function closeModal(){document.getElementById('modal').style.display='none'}
+
+    function openLink(url){ window.open(url,'_blank') }
+
+    // Charts using Chart.js
+    const radarCtx = document.getElementById('radarChart').getContext('2d');
+    const radar = new Chart(radarCtx,{
+      type:'radar',
+      data:{
+        labels:['HTML/CSS','JavaScript','Python','SQL','Git'],
+        datasets:[{label:'Skill level',data:[85,78,70,65,72],fill:true,backgroundColor:'rgba(124,58,237,0.18)',borderColor:'rgba(124,58,237,0.9)',pointBackgroundColor:'rgba(124,58,237,0.9)'}]
+      },
+      options:{responsive:true,plugins:{legend:{display:false}},scales:{r:{grid:{color:'rgba(255,255,255,0.03)'},angleLines:{color:'rgba(255,255,255,0.03)'},pointLabels:{color:'var(--muted)'}}}
+    });
+
+    const dCtx = document.getElementById('doughnut').getContext('2d');
+    const dough = new Chart(dCtx,{
+      type:'doughnut',
+      data:{labels:['Projects','Learning','Interviews'],datasets:[{data:[6,2,3],backgroundColor:['rgba(124,58,237,0.9)','rgba(6,182,212,0.9)','rgba(99,102,241,0.9)']} ]},
+      options:{responsive:true,plugins:{legend:{position:'bottom',labels:{color:'var(--muted)'}}}}
+    });
+
+    // Theme toggle (light/dark simple)
+    const themeToggle = document.getElementById('themeToggle');
+    let light=false;
+    themeToggle.onclick = ()=>{
+      light = !light;
+      if(light){
+        document.documentElement.style.setProperty('--bg','#f7fbff');
+        document.documentElement.style.setProperty('--card','#ffffff');
+        document.documentElement.style.setProperty('--text','#05202a');
+        document.documentElement.style.setProperty('--muted','#475569');
+        document.documentElement.style.setProperty('--glass','rgba(2,6,23,0.04)');
+      } else {
+        document.documentElement.style.setProperty('--bg','#0f1724');
+        document.documentElement.style.setProperty('--card','#0b1320');
+        document.documentElement.style.setProperty('--text','#e6eef8');
+        document.documentElement.style.setProperty('--muted','#94a3b8');
+        document.documentElement.style.setProperty('--glass','rgba(255,255,255,0.04)');
+      }
+    }
+
+    // Small dynamic counts
+    document.getElementById('placementsCount').textContent = 4;
+    document.getElementById('interviews').textContent = '3 upcoming';
+    document.getElementById('projectsCount').textContent = projects.length + ' completed';
+  </script>
+</body>
+</html>
